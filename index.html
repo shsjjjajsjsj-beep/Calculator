@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontaktlar</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f7f5f0;--surface:#fff;--surface2:#f0ede6;--border:#e4e0d8;--text:#1a1814;--muted:#9a9488;--accent:#e8420a;--soft:rgba(232,66,10,.1);--shadow:0 2px 16px rgba(0,0,0,.07);--shadow-lg:0 8px 40px rgba(0,0,0,.12);}
+body{background:var(--bg);color:var(--text);font-family:'Epilogue',sans-serif;min-height:100vh;display:flex;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:300px;min-width:300px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:relative;}
+.sb-head{padding:1.75rem 1.5rem 1.1rem;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-bottom:1rem;}
+.logo span{color:var(--accent);}
+.srch{display:flex;align-items:center;gap:.5rem;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.55rem .85rem;transition:border-color .2s,box-shadow .2s;}
+.srch:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft);}
+.srch svg{color:var(--muted);flex-shrink:0;}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-family:'Epilogue',sans-serif;font-size:.86rem;width:100%;}
+.srch input::placeholder{color:var(--muted);}
+.cnt-label{padding:.6rem 1.5rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;}
+.cnt-list{overflow-y:auto;flex:1;padding:.2rem .6rem 5rem;}
+.cnt-list::-webkit-scrollbar{width:3px;}
+.cnt-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.grp{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:.85rem .7rem .35rem;}
+.ci{display:flex;align-items:center;gap:.8rem;padding:.65rem .7rem;border-radius:12px;cursor:pointer;transition:background .15s;position:relative;animation:fu .3s ease both;}
+.ci:hover{background:var(--surface2);}
+.ci.active{background:var(--surface2);}
+.ci.active::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;background:var(--accent);border-radius:3px;}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;flex-shrink:0;color:#fff;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-size:.9rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-prev{font-size:.74rem;color:var(--muted);margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fab{position:absolute;bottom:1.25rem;right:1.25rem;width:46px;height:46px;background:var(--accent);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(232,66,10,.4);transition:transform .15s;color:#fff;z-index:10;}
+.fab:hover{transform:scale(1.08);}
+.fab:active{transform:scale(.95);}
+.no-res{text-align:center;padding:1.5rem;color:var(--muted);font-size:.86rem;display:none;}
+.no-res.show{display:block;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.es{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:2rem;}
+.es .ei{font-size:3.5rem;opacity:.2;margin-bottom:1rem;}
+.es h2{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;opacity:.3;margin-bottom:.4rem;}
+.es p{font-size:.86rem;font-weight:300;}
+
+/* DETAIL PANEL */
+.dp{flex:1;display:flex;flex-direction:column;overflow:hidden;animation:fu .25s ease both;}
+
+/* TOP BAR */
+.dbar{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.dbar-info{flex:1;min-width:0;}
+.dbar-name{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:-.01em;}
+.dbar-sub{font-size:.75rem;color:var(--muted);}
+.dbar-acts{display:flex;gap:.4rem;}
+.bbtn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.42rem .65rem;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:.35rem;font-family:'Epilogue',sans-serif;font-size:.74rem;font-weight:500;transition:all .15s;}
+.bbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--soft);}
+.bbtn.d:hover{border-color:#e74c3c;color:#e74c3c;background:rgba(231,76,60,.06);}
+
+/* TABS */
+.tabs{display:flex;padding:0 1.5rem;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.tab{padding:.7rem 1rem;font-size:.82rem;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s;display:flex;align-items:center;gap:.4rem;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-badge{background:var(--accent);color:#fff;border-radius:999px;font-size:.6rem;padding:.1rem .4rem;font-weight:700;}
+
+/* TAB CONTENT */
+.tc{flex:1;overflow:hidden;display:none;flex-direction:column;}
+.tc.active{display:flex;}
+
+/* INFO */
+.ib{overflow-y:auto;flex:1;padding:1.75rem 1.5rem;}
+.isec{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
+.irow{display:flex;align-items:center;gap:1rem;padding:1rem 1.4rem;border-bottom:1px solid var(--border);}
+.irow:last-child{border-bottom:none;}
+.iico{width:34px;height:34px;background:var(--surface2);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;}
+.ilbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:.1rem;}
+.ival{font-size:.92rem;}
+.ival a{color:var(--accent);text-decoration:none;}
+.ival a:hover{text-decoration:underline;}
+
+/* CHAT */
+.cb{flex:1;overflow-y:auto;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.55rem;}
+.cb::-webkit-scrollbar{width:3px;}
+.cb::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.datesep{text-align:center;font-size:.67rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:.4rem 0 .2rem;}
+.mr{display:flex;align-items:flex-end;gap:.45rem;animation:fu .2s ease both;}
+.mr.me{flex-direction:row-reverse;}
+.mav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.55rem;font-weight:700;color:#fff;flex-shrink:0;}
+.bbl{max-width:68%;padding:.6rem .9rem;border-radius:18px;font-size:.87rem;line-height:1.5;word-break:break-word;}
+.mr.them .bbl{background:var(--surface2);border-bottom-left-radius:4px;color:var(--text);}
+.mr.me .bbl{background:var(--accent);border-bottom-right-radius:4px;color:#fff;}
+.bt{font-size:.63rem;opacity:.5;margin-top:.2rem;display:block;}
+.mr.them .bt{text-align:left;}
+.mr.me .bt{text-align:right;}
+.typing{display:flex;align-items:flex-end;gap:.45rem;}
+.typing-dots{background:var(--surface2);border-radius:18px;border-bottom-left-radius:4px;padding:.65rem .9rem;display:flex;gap:.3rem;align-items:center;}
+.typing-dots span{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce .9s infinite ease-in-out;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+.cf{border-top:1px solid var(--border);padding:.8rem 1.25rem;display:flex;gap:.55rem;align-items:flex-end;background:var(--surface);flex-shrink:0;}
+.ciw{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:.58rem .9rem;transition:border-color .2s,box-shadow .2s;}
+.ciw:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft);}
+.ciw textarea{width:100%;background:none;border:none;outline:none;resize:none;font-family:'Epilogue',sans-serif;font-size:.88rem;color:var(--text);max-height:100px;overflow-y:auto;line-height:1.5;}
+.ciw textarea::placeholder{color:var(--muted);}
+.sbtn{width:40px;height:40px;background:var(--accent);border:none;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0;transition:transform .15s,opacity .15s;}
+.sbtn:hover{opacity:.88;}
+.sbtn:active{transform:scale(.93);}
+.mr{position:relative;}
+.del-msg{position:absolute;top:50%;transform:translateY(-50%);background:var(--surface);border:1px solid var(--border);border-radius:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);opacity:0;transition:opacity .15s,color .15s,border-color .15s;box-shadow:var(--shadow);z-index:2;}
+.mr.me .del-msg{right:calc(100% - 54px);}
+.mr:hover .del-msg{opacity:1;}
+.del-msg:hover{color:#e74c3c;border-color:#e74c3c;}
+@keyframes msgOut{to{opacity:0;transform:translateX(20px) scale(.94);}}
+.del-popup{position:absolute;right:38px;top:50%;transform:translateY(-50%);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.75rem 1rem;box-shadow:var(--shadow-lg);z-index:50;min-width:260px;animation:fu .18s ease both;}
+.dp-text{font-size:.8rem;font-weight:500;margin-bottom:.6rem;color:var(--text);}
+.dp-btns{display:flex;gap:.4rem;flex-wrap:wrap;}
+.dp-btn{border:1px solid var(--border);border-radius:8px;padding:.35rem .65rem;font-family:'Epilogue',sans-serif;font-size:.75rem;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.dp-cancel{background:var(--surface2);color:var(--muted);}
+.dp-cancel:hover{color:var(--text);border-color:var(--muted);}
+.dp-only{background:var(--surface2);color:var(--text);}
+.dp-only:hover{border-color:var(--accent);color:var(--accent);}
+.dp-contact{background:#fff0ee;color:#e74c3c;border-color:#fcc;}
+.dp-contact:hover{background:#e74c3c;color:#fff;border-color:#e74c3c;}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;}
+.ov.show{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:20px;padding:2rem;width:100%;max-width:420px;margin:1rem;box-shadow:var(--shadow-lg);transform:translateY(14px) scale(.97);transition:transform .25s cubic-bezier(.34,1.56,.64,1);}
+.ov.show .modal{transform:none;}
+.mt{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;margin-bottom:1.4rem;letter-spacing:-.02em;}
+.fld{margin-bottom:.9rem;}
+.fld label{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:.35rem;}
+.fld input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.7rem 1rem;font-family:'Epilogue',sans-serif;font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.fld input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft);}
+.mf{display:flex;gap:.7rem;margin-top:1.4rem;}
+.bp{flex:1;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:.72rem;font-family:'Epilogue',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:opacity .15s;}
+.bp:hover{opacity:.9;}
+.bs{background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:.72rem 1.1rem;font-family:'Epilogue',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .15s;}
+.bs:hover{color:var(--text);border-color:var(--muted);}
+
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="logo">Kon<span>takt</span>lar</div>
+    <div class="srch">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="si" type="text" placeholder="Qidirish… (Ctrl+K)" oninput="renderList()">
+    </div>
+  </div>
+  <div class="cnt-label" id="clabel"></div>
+  <div class="cnt-list" id="clist"></div>
+  <div class="no-res" id="nores">Hech narsa topilmadi 🔍</div>
+  <button class="fab" onclick="openModal()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</aside>
+
+<main class="main" id="main">
+  <div class="es">
+    <div class="ei">💬</div>
+    <h2>Kontakt tanlang</h2>
+    <p>Chap tarafdan kontakt tanlang<br>yoki yangi qo'shing</p>
+  </div>
+</main>
+
+<div class="ov" id="ov" onclick="ovClick(event)">
+  <div class="modal">
+    <div class="mt" id="mtitle">Yangi kontakt</div>
+    <div class="fld"><label>Ism va familiya *</label><input id="fn" type="text" placeholder="Ali Valiyev"></div>
+    <div class="fld"><label>Telefon *</label><input id="fp" type="tel" placeholder="+998 90 123 45 67"></div>
+    <div class="fld"><label>Email</label><input id="fe" type="email" placeholder="ali@gmail.com"></div>
+    <div class="fld"><label>Kompaniya</label><input id="fc" type="text" placeholder="Acme Corp"></div>
+    <div class="mf">
+      <button class="bs" onclick="closeModal()">Bekor</button>
+      <button class="bp" onclick="saveContact()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#e8420a','#2563eb','#16a34a','#9333ea','#c2410c','#0891b2','#be185d','#ca8a04'];
+const REPLIES=["Tushunarli 👍","Yaxshi, ko'rib chiqaman","Rahmat!","Ha, albatta","Qaysi vaqt qulay?","Zo'r fikr!","Hozir band, keyinroq","OK 👌","Mayli, kelishib oldik ✅","Bir oz vaqt bering"];
+
+function clr(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))&0xffffffff;return COLORS[Math.abs(h)%COLORS.length];}
+function ini(n){return n.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join('');}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ts(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+
+let contacts=[
+  {id:1,name:'Ali Valiyev',    phone:'+998 90 123 45 67',email:'ali@gmail.com',   company:'TechUz'},
+  {id:2,name:'Barno Qodirova', phone:'+998 91 234 56 78',email:'barno@mail.uz',   company:'Design Studio'},
+  {id:3,name:'Sardor Toshev',  phone:'+998 93 345 67 89',email:'sardor@inbox.uz', company:''},
+  {id:4,name:'Dilnoza Rahimova',phone:'+998 97 456 78 90',email:'dilnoza@gmail.com',company:'Fintech Pro'},
+  {id:5,name:'Jasur Umarov',   phone:'+998 88 567 89 01',email:'',               company:'FreeLancer'},
+];
+let nid=6, selId=null, editId=null, curTab='info';
+const msgs={
+  1:[{mid:1,f:'them',t:"Salom! Loyiha qanday ketayapti?",ts:'10:15'},{mid:2,f:'me',t:"Yaxshi, tez orada tayyor bo'ladi 🚀",ts:'10:17'},{mid:3,f:'them',t:"Zo'r! Ertaga uchrashamizmi?",ts:'10:18'},{mid:4,f:'me',t:"Ha, 14:00 da bo'ladi",ts:'10:20'}],
+  2:[{mid:5,f:'them',t:"Design fayllarni yubordim, ko'rib chiqing",ts:'09:30'},{mid:6,f:'me',t:'Rahmat, hozir qarayman 👀',ts:'09:45'}],
+  3:[],4:[],5:[]
+};
+let midCounter=100;
+
+function lastMsg(id){const m=msgs[id]||[];if(!m.length)return '';const x=m[m.length-1];return(x.f==='me'?'Siz: ':'')+x.t;}
+
+function renderList(){
+  const q=document.getElementById('si').value.toLowerCase();
+  const fil=contacts.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q)||c.email.toLowerCase().includes(q)||c.company.toLowerCase().includes(q));
+  const el=document.getElementById('clist');
+  el.innerHTML='';
+  document.getElementById('clabel').textContent=contacts.length===0?"Kontakt yo'q":`${contacts.length} ta kontakt`;
+  if(!fil.length){document.getElementById('nores').classList.add('show');return;}
+  document.getElementById('nores').classList.remove('show');
+  const g={};
+  fil.forEach(c=>{const l=c.name[0].toUpperCase();if(!g[l])g[l]=[];g[l].push(c);});
+  Object.keys(g).sort().forEach(lt=>{
+    const gl=document.createElement('div');gl.className='grp';gl.textContent=lt;el.appendChild(gl);
+    g[lt].forEach((c,i)=>{
+      const d=document.createElement('div');
+      d.className='ci'+(c.id===selId?' active':'');
+      d.style.animationDelay=`${i*.04}s`;
+      const prev=lastMsg(c.id);
+      d.innerHTML=`<div class="av" style="background:${clr(c.name)}">${ini(c.name)}</div>
+        <div class="ci-info">
+          <div class="ci-name">${esc(c.name)}</div>
+          <div class="ci-prev">${prev?esc(prev):'<span style="opacity:.5">Xabar yo\'q</span>'}</div>
+        </div>`;
+      d.onclick=()=>select(c.id);
+      el.appendChild(d);
+    });
+  });
+}
+
+function select(id){
+  selId=id;renderList();
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  if(!msgs[id])msgs[id]=[];
+  paint(c);
+}
+
+function paint(c){
+  const mc=(msgs[c.id]||[]).length;
+  document.getElementById('main').innerHTML=`
+  <div class="dp">
+    <div class="dbar">
+      <div class="av" style="background:${clr(c.name)};width:42px;height:42px;font-size:.88rem">${ini(c.name)}</div>
+      <div class="dbar-info"><div class="dbar-name">${esc(c.name)}</div><div class="dbar-sub">${c.company?esc(c.company):esc(c.phone)}</div></div>
+      <div class="dbar-acts">
+        <button class="bbtn" onclick="openEdit(${c.id})">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          Tahrir
+        </button>
+        <button class="bbtn d" onclick="delContact(${c.id})">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          O'chirish
+        </button>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab ${curTab==='info'?'active':''}" onclick="swTab('info')">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Ma'lumot
+      </div>
+      <div class="tab ${curTab==='chat'?'active':''}" onclick="swTab('chat')">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Chat
+        ${mc?`<span class="tab-badge">${mc}</span>`:''}
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="tc ${curTab==='info'?'active':''}" id="tc-info">
+      <div class="ib">
+        <div class="isec">
+          <div class="irow">
+            <div class="iico"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.39 2 2 0 0 1 3.57 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 5.55 5.55l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z"/></svg></div>
+            <div><div class="ilbl">Telefon</div><div class="ival"><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div></div>
+          </div>
+          ${c.email?`<div class="irow">
+            <div class="iico"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div class="ilbl">Email</div><div class="ival"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div></div>
+          </div>`:''}
+          ${c.company?`<div class="irow">
+            <div class="iico"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+            <div><div class="ilbl">Kompaniya</div><div class="ival">${esc(c.company)}</div></div>
+          </div>`:''}
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="tc ${curTab==='chat'?'active':''}" id="tc-chat">
+      <div class="cb" id="cb-${c.id}"></div>
+      <div class="cf">
+        <div class="ciw"><textarea id="ci" rows="1" placeholder="Xabar yozing… (Enter)" onkeydown="ckd(event,${c.id})" oninput="ar(this)"></textarea></div>
+        <button class="sbtn" onclick="send(${c.id})">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+  paintMsgs(c.id);
+  if(curTab==='chat') setTimeout(()=>document.getElementById('ci')?.focus(),50);
+}
+
+function swTab(t){curTab=t;const c=contacts.find(x=>x.id===selId);if(c)paint(c);}
+
+function paintMsgs(cid){
+  const body=document.getElementById(`cb-${cid}`);
+  if(!body)return;
+  const m=msgs[cid]||[];
+  body.innerHTML='';
+  if(!m.length){
+    body.innerHTML='<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;text-align:center;padding:2rem"><div><div style="font-size:2.5rem;margin-bottom:.5rem;opacity:.25">💬</div>Hali xabar yo\'q<br>Birinchi xabar yuboring!</div></div>';
+    return;
+  }
+  const c=contacts.find(x=>x.id===cid);
+  body.innerHTML='<div class="datesep">Bugun</div>';
+  m.forEach(x=>{
+    const r=document.createElement('div');
+    r.className=`mr ${x.f}`;
+    r.dataset.mid=x.mid;
+    if(x.f==='them'){
+      r.innerHTML=`<div class="mav" style="background:${clr(c.name)}">${ini(c.name)}</div><div class="bbl">${esc(x.t)}<span class="bt">${x.ts}</span></div>`;
+    } else {
+      r.innerHTML=`
+        <button class="del-msg" onclick="delMsg(${cid},${x.mid})" title="O'chirish">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+        <div class="bbl">${esc(x.t)}<span class="bt">${x.ts}</span></div>
+        <div class="mav" style="background:#888;font-size:.5rem">SIZ</div>`;
+    }
+    body.appendChild(r);
+  });
+  body.scrollTop=body.scrollHeight;
+}
+
+function delMsg(cid, mid){
+  // Remove any existing popup
+  document.querySelectorAll('.del-popup').forEach(p=>p.remove());
+  document.querySelectorAll('.mr').forEach(r=>r.dataset.confirm='0');
+
+  const el=document.querySelector(`.mr[data-mid="${mid}"]`);
+  if(!el) return;
+
+  const popup=document.createElement('div');
+  popup.className='del-popup';
+  popup.innerHTML=`
+    <div class="dp-text">Bu xabarni o'chirish?</div>
+    <div class="dp-btns">
+      <button class="dp-btn dp-cancel" onclick="closeDelPopup()">Bekor</button>
+      <button class="dp-btn dp-only" onclick="doDelMsg(${cid},${mid})">Faqat xabarni</button>
+      <button class="dp-btn dp-contact" onclick="doDelMsgAndContact(${cid},${mid})">Kontaktdan ham o'chir</button>
+    </div>`;
+  el.appendChild(popup);
+
+  // Close on outside click
+  setTimeout(()=>document.addEventListener('click', outsideDelClick, {once:true}), 10);
+}
+
+function outsideDelClick(e){
+  if(!e.target.closest('.del-popup')&&!e.target.closest('.del-msg')){
+    closeDelPopup();
+  }
+}
+
+function closeDelPopup(){
+  document.querySelectorAll('.del-popup').forEach(p=>p.remove());
+  document.removeEventListener('click', outsideDelClick);
+}
+
+function doDelMsg(cid, mid){
+  closeDelPopup();
+  const el=document.querySelector(`.mr[data-mid="${mid}"]`);
+  if(el){
+    el.style.animation='msgOut .25s ease forwards';
+    el.addEventListener('animationend',()=>{
+      msgs[cid]=msgs[cid].filter(x=>x.mid!==mid);
+      paintMsgs(cid); renderList();
+    },{once:true});
+  }
+}
+
+function doDelMsgAndContact(cid, mid){
+  closeDelPopup();
+  // Delete message
+  msgs[cid]=msgs[cid].filter(x=>x.mid!==mid);
+  // Delete contact
+  contacts=contacts.filter(c=>c.id!==cid);
+  delete msgs[cid];
+  selId=null; renderList();
+  document.getElementById('main').innerHTML='<div class="es"><div class="ei">💬</div><h2>Kontakt tanlang</h2><p>Chap tarafdan kontakt tanlang<br>yoki yangi qo\'shing</p></div>';
+}
+
+let typingTimer=null;
+function send(cid){
+  const inp=document.getElementById('ci');
+  const txt=inp?.value.trim();
+  if(!txt)return;
+  msgs[cid].push({mid:midCounter++,f:'me',t:txt,ts:ts()});
+  inp.value=''; inp.style.height='';
+  paintMsgs(cid); renderList();
+
+  // typing indicator then reply
+  clearTimeout(typingTimer);
+  const body=document.getElementById(`cb-${cid}`);
+  if(body){
+    const c=contacts.find(x=>x.id===cid);
+    const typing=document.createElement('div');
+    typing.className='typing';
+    typing.id='typing-ind';
+    typing.innerHTML=`<div class="mav" style="background:${clr(c.name)}">${ini(c.name)}</div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>`;
+    body.appendChild(typing);
+    body.scrollTop=body.scrollHeight;
+  }
+  typingTimer=setTimeout(()=>{
+    const ind=document.getElementById('typing-ind');
+    if(ind)ind.remove();
+    msgs[cid].push({mid:midCounter++,f:'them',t:REPLIES[Math.floor(Math.random()*REPLIES.length)],ts:ts()});
+    paintMsgs(cid); renderList();
+  },1200+Math.random()*800);
+}
+function ckd(e,cid){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(cid);}}
+function ar(el){el.style.height='';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+
+/* CRUD */
+function openModal(){
+  editId=null;
+  document.getElementById('mtitle').textContent='Yangi kontakt';
+  ['fn','fp','fe','fc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ov').classList.add('show');
+  setTimeout(()=>document.getElementById('fn').focus(),50);
+}
+function openEdit(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  editId=id;
+  document.getElementById('mtitle').textContent='Tahrirlash';
+  document.getElementById('fn').value=c.name;
+  document.getElementById('fp').value=c.phone;
+  document.getElementById('fe').value=c.email;
+  document.getElementById('fc').value=c.company;
+  document.getElementById('ov').classList.add('show');
+  setTimeout(()=>document.getElementById('fn').focus(),50);
+}
+function closeModal(){document.getElementById('ov').classList.remove('show');}
+function ovClick(e){if(e.target===document.getElementById('ov'))closeModal();}
+function saveContact(){
+  const n=document.getElementById('fn').value.trim();
+  const p=document.getElementById('fp').value.trim();
+  const em=document.getElementById('fe').value.trim();
+  const co=document.getElementById('fc').value.trim();
+  document.getElementById('fn').style.borderColor='';
+  document.getElementById('fp').style.borderColor='';
+  if(!n||!p){if(!n)document.getElementById('fn').style.borderColor='#e74c3c';if(!p)document.getElementById('fp').style.borderColor='#e74c3c';return;}
+  if(editId!==null){
+    contacts=contacts.map(c=>c.id===editId?{...c,name:n,phone:p,email:em,company:co}:c);
+    closeModal();renderList();select(editId);
+  } else {
+    const nc={id:nid++,name:n,phone:p,email:em,company:co};
+    contacts.push(nc);msgs[nc.id]=[];
+    closeModal();renderList();select(nc.id);
+  }
+}
+function delContact(id){
+  if(!confirm("Bu kontaktni o'chirmoqchimisiz?"))return;
+  contacts=contacts.filter(c=>c.id!==id);
+  delete msgs[id]; selId=null; renderList();
+  document.getElementById('main').innerHTML='<div class="es"><div class="ei">💬</div><h2>Kontakt tanlang</h2><p>Chap tarafdan kontakt tanlang<br>yoki yangi qo\'shing</p></div>';
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('si').focus();}
+});
+renderList();
+</script>
+</body>
+</html>
